@@ -1,0 +1,8 @@
+#505A54 // Slate Green
+#2e3138 // Charcoal Gray
+#1F2428 // Graphite
+#27313A // Deep Blue Gray
+#29352F // Forest Dark OG
+#474542 // Warm Stone
+#424C45 // Morden olive OG
+#1B2430 // Premium Navy
