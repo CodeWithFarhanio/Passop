@@ -1,7 +1,6 @@
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
-import "dotenv/config";
 
 import Password from "../backend/models/password.js";
 
@@ -10,13 +9,19 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => console.log("MongoDB Connected"))
-  .catch((err) => console.log("MongoDB Error:", err));
+const connectDB = async () => {
+  if (mongoose.connection.readyState === 1) {
+    return;
+  }
 
+  await mongoose.connect(process.env.MONGODB_URI);
+};
+
+// CREATE
 app.post("/api/password", async (req, res) => {
   try {
+    await connectDB();
+
     const newPassword = new Password(req.body);
     await newPassword.save();
 
@@ -25,7 +30,8 @@ app.post("/api/password", async (req, res) => {
       message: "Password saved successfully",
     });
   } catch (err) {
-    console.log(err);
+    console.error("POST /api/password:", err);
+
     res.status(500).json({
       success: false,
       message: "Failed to save password",
@@ -33,12 +39,17 @@ app.post("/api/password", async (req, res) => {
   }
 });
 
+// GET
 app.get("/api/password", async (req, res) => {
   try {
+    await connectDB();
+
     const passwords = await Password.find();
+
     res.json(passwords);
   } catch (err) {
-    console.log(err);
+    console.error("GET /api/password:", err);
+
     res.status(500).json({
       success: false,
       message: "Failed to fetch passwords",
@@ -46,9 +57,14 @@ app.get("/api/password", async (req, res) => {
   }
 });
 
+// DELETE
 app.delete("/api/password/:id", async (req, res) => {
   try {
-    const deletedPassword = await Password.findByIdAndDelete(req.params.id);
+    await connectDB();
+
+    const deletedPassword = await Password.findByIdAndDelete(
+      req.params.id
+    );
 
     if (!deletedPassword) {
       return res.status(404).json({
@@ -62,7 +78,8 @@ app.delete("/api/password/:id", async (req, res) => {
       message: "Password deleted successfully",
     });
   } catch (err) {
-    console.log(err);
+    console.error("DELETE /api/password/:id:", err);
+
     res.status(500).json({
       success: false,
       message: "Failed to delete password",
@@ -70,8 +87,11 @@ app.delete("/api/password/:id", async (req, res) => {
   }
 });
 
+// UPDATE
 app.put("/api/password/:id", async (req, res) => {
   try {
+    await connectDB();
+
     const updatedPassword = await Password.findByIdAndUpdate(
       req.params.id,
       {
@@ -79,7 +99,9 @@ app.put("/api/password/:id", async (req, res) => {
         username: req.body.username,
         password: req.body.password,
       },
-      { new: true }
+      {
+        new: true,
+      }
     );
 
     if (!updatedPassword) {
@@ -94,7 +116,8 @@ app.put("/api/password/:id", async (req, res) => {
       password: updatedPassword,
     });
   } catch (err) {
-    console.log(err);
+    console.error("PUT /api/password/:id:", err);
+
     res.status(500).json({
       success: false,
       message: "Failed to update password",
