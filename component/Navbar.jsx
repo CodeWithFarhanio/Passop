@@ -13,7 +13,9 @@ const Navbar = () => {
                 <div>
                     <div className='h-10 w-25 items-center font-bold text-l text-white hover:bg-green-700  cursor-pointer bg-green-600 rounded-3xl flex'>
                         <img src={gitimage} alt="github" className='h-10 w-10' />
-                        <p>GitHub</p>
+                        <a href="https://github.com/CodeWithFarhanio" target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
                     </div>
                 </div>
             </div>
